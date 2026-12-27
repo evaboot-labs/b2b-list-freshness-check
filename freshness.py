@@ -129,11 +129,13 @@ def compare(old, new, today=None):
                 row["email"] = f"old email {now}"
         row["action"] = ACTIONS[row["status"]]
         if row["status"] in ("same job", "new title"):
-            if row["email"] == "new email found" or (row["email"].startswith("old email ") and not row["email"].endswith("verifies")):
-                row["action"] = ("update the email" if row["new_email_status"].lower() == "safe" else "check the email") \
-                    if row["status"] == "same job" else row["action"] + " and the email"
-            elif not now and row["email"] in ("changed", "lost", "no longer safe"):
-                row["action"] = "update the email" if row["status"] == "same job" else row["action"] + " and the email"
+            if row["email"] in ("new email found", "changed", "lost", "no longer safe") or (
+                    row["email"].startswith("old email ") and not row["email"].endswith("verifies")):
+                # Only a new safe email can replace the old one. Without it, a person has to look.
+                if row["status"] == "same job":
+                    row["action"] = "update the email" if new_ok else "check the email"
+                else:
+                    row["action"] += " and the email" if new_ok else ", check the email"
         rows.append(row)
     return rows
 

@@ -95,10 +95,10 @@ return picked.ids.map((id, k) => {
     : (now === 'safe' ? 'old email still verifies' : `old email ${now}`);
   let action = ACTIONS[status];
   if (['same job', 'new title'].includes(status)) {
-    if (email === 'new email found' || (email.startsWith('old email ') && !email.endsWith('verifies')))
-      action = status === 'same job' ? (newSafe ? 'update the email' : 'check the email') : action + ' and the email';
-    else if (!now && ['changed', 'lost', 'no longer safe'].includes(email))
-      action = status === 'same job' ? 'update the email' : action + ' and the email';
+    // Only a new safe email can replace the old one. Without it, a person has to look.
+    if (['new email found', 'changed', 'lost', 'no longer safe'].includes(email) || (email.startsWith('old email ') && !email.endsWith('verifies')))
+      action = status === 'same job' ? (newSafe ? 'update the email' : 'check the email')
+        : action + (newSafe ? ' and the email' : ', check the email');
   }
   return { json: {
     'Sales Navigator URL': o['Sales Navigator URL'], 'Status': status, 'New title': n ? n['Current Job'] || '' : '',
